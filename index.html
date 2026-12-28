@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Next Move 1.0. One self-contained file: no server, no outside libraries. Your efforts stay in this browser. -->
+<!-- Next Move 1.1. One self-contained file: no server, no outside libraries. Your efforts stay in this browser. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -203,7 +203,7 @@ button.row:hover { background: var(--raised); }
 .listtools { margin-top: 10px; align-items: center; }
 .listtools .btn svg { width: 15px; height: 15px; }
 .dl { margin-top: 10px; }
-.erow { display: grid; grid-template-columns: 32px minmax(0, 1fr) 44px; grid-template-areas: "grip main more" ". trk trk" ". meta meta"; align-items: start; padding: 9px 0 11px; }
+.erow { display: grid; grid-template-columns: 32px minmax(0, 1fr) 44px; grid-template-areas: "grip main more" "fold main more" ". trk trk" ". meta meta" ". steps steps"; align-items: start; padding: 9px 0 11px; }
 .erow.hold .emain, .erow.hold .etrk, .erow.hold .emeta { opacity: .62; }
 .erow.dragging { opacity: .4; }
 .grip { grid-area: grip; width: 32px; height: 34px; border: 0; background: none; color: var(--ink3); opacity: .6; display: grid; place-items: center; cursor: grab; touch-action: none; padding: 0; }
@@ -234,6 +234,15 @@ button.row:hover { background: var(--raised); }
 .emore { grid-area: more; width: 44px; height: 38px; border: 0; background: none; color: var(--ink3); display: grid; place-items: center; }
 .emore svg { width: 21px; height: 21px; }
 .emore:hover { color: var(--ink); }
+/* An effort opened out on the board: every open step, in the order of its plan. */
+.efold { grid-area: fold; width: 30px; height: 34px; border: 0; background: none; color: var(--ink3); display: grid; place-items: center; padding: 0; justify-self: center; }
+.efold svg { width: 16px; height: 16px; }
+.efold[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.efold:hover, .efold:focus-visible { color: var(--ink); }
+.esteps { grid-area: steps; min-width: 0; margin: 9px 12px 0 0; border-top: 1px solid var(--line); }
+.erow.hold .esteps { opacity: .62; }
+.erow.open .enote { white-space: normal; overflow: visible; }
+.sfoot { padding: 7px 0 2px 56px; font-size: 13.5px; }
 .dropmark { height: 0; border-top: 3px solid var(--blue) !important; margin: -2px 0 -1px; position: relative; z-index: 2; pointer-events: none; }
 .dl.over { box-shadow: 0 0 0 2px var(--blue); }
 html.sorting, html.sorting * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
@@ -270,15 +279,50 @@ html.sorting, html.sorting * { cursor: grabbing !important; -webkit-user-select:
 .srow .side { flex: none; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink3); white-space: nowrap; padding-top: 2px; }
 .srow .side .late { font-weight: 600; }
 .srow .side .due { color: var(--amber); font-weight: 600; }
+/* The lines of a plan laid out in full: a tick, a mark, the words, who has it, what is due. */
+.steps { padding: 2px 0 0; }
+.steps .stage { font: 600 13.5px/1.3 var(--fig); letter-spacing: .02em; color: var(--ink3); padding: 10px 0 3px 56px; }
+.prow { padding: 6px 0 6px 2px; min-height: 36px; }
+.prow + .prow, .prow.gap { border-top: 1px solid var(--line); }
+.prow.gap { margin-top: 6px; }
+.prow .tick { width: 20px; height: 20px; margin-top: 1px; }
+.prow .tick::before { top: -7px; right: -6px; bottom: -7px; left: -6px; }
+.prow .mk { margin-top: 4px; }
+.mk.later { color: var(--ink3); }
+.prow .t { display: block; width: 100%; border: 0; background: none; padding: 0; text-align: left; color: inherit; font: inherit; line-height: 1.45; overflow-wrap: anywhere; }
+.prow .t:hover { text-decoration: underline; }
+.prow .lead { flex: none; font: 600 14.5px/1.45 var(--fig); letter-spacing: .02em; color: var(--ink3); white-space: nowrap; margin-right: -2px; }
+.prow.nextup .t { font-weight: 600; }
+.prow.later .t { color: var(--ink3); }
+.prow .side { align-items: flex-start; gap: 12px; padding-top: 2px; }
+.prow .who { color: var(--ink2); font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+.prow.later .who { font-weight: 400; color: var(--ink3); }
+.prow .when { display: inline-flex; flex-wrap: wrap; gap: 0 12px; }
+.prow .act { margin-top: -3px; }
+.prow .act .btn { min-height: 28px; padding: 0 9px; font-size: 13px; }
+@media (hover: hover) { .prow:hover { background: var(--raised); } }
+@media (pointer: coarse) { .prow { min-height: 44px; padding-top: 9px; padding-bottom: 9px; } .prow .tick { width: 24px; height: 24px; margin-top: 0; } .steps .stage, .sfoot { padding-left: 60px; } .efold { width: 32px; height: 44px; } }
 .cols2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; }
 .person { display: flex; align-items: center; gap: 12px; padding: 11px 12px; width: 100%; border: 0; background: none; text-align: left; min-height: 48px; }
 .person:hover { background: var(--raised); }
+.person > svg { flex: none; width: 15px; height: 15px; color: var(--ink3); }
+.person[aria-expanded="false"] > svg { transform: rotate(-90deg); }
 .person .who { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .person .who small { display: block; font-weight: 400; font-size: 13.5px; color: var(--ink3); margin-top: 1px; }
 .person .num { flex: none; text-align: right; font: 700 20px/1 var(--fig); font-variant-numeric: tabular-nums; min-width: 34px; }
-.person .go { flex: none; color: var(--line2); }
-.person .go svg { width: 16px; height: 16px; }
 .person .num small { display: block; font: 600 12.5px/1.2 var(--fig); color: var(--ink3); letter-spacing: .02em; margin-top: 3px; }
+/* A name opened out: what that person has, effort by effort. */
+.phdr { display: flex; align-items: center; }
+.phdr .person { flex: 1; min-width: 0; width: auto; }
+.phdr .pcopy { flex: none; margin: 0 12px 0 4px; }
+.pbody { padding: 0 12px 14px 39px; }
+.peff { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--line2); }
+.peff:first-child { margin-top: 0; padding-top: 2px; border-top: 0; }
+.phead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.phead .etitle { font-size: 15.5px; }
+.pmeta { display: inline-flex; gap: 12px; margin-left: auto; font-size: 13.5px; color: var(--ink3); white-space: nowrap; }
+.peff .steps { margin-top: 4px; }
+.peff > .empty { padding: 6px 0 0; }
 
 /* ---------- one effort ---------- */
 .ehead { background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -472,6 +516,12 @@ html.sorting, html.sorting * { cursor: grabbing !important; -webkit-user-select:
   .srow { flex-wrap: wrap; }
   .srow .main { flex: 1 1 60%; }
   .srow .side { flex: 1 1 100%; justify-content: flex-end; padding: 0 0 2px; white-space: normal; flex-wrap: wrap; }
+  .prow .side { flex: 0 1 auto; margin-left: auto; padding-top: 2px; }
+  .prow .when:empty, .prow .act:empty { display: none; }
+  .pbody { padding-left: 12px; }
+  .phdr .pcopy span { display: none; }
+  .phdr .pcopy { min-width: 40px; min-height: 40px; padding: 0; }
+  .esteps { margin-right: 8px; }
   .quick { flex-wrap: wrap; }
   .quick input { flex: 1 1 100%; }
   .quick .btn { flex: 1; }
@@ -489,9 +539,13 @@ html.sorting, html.sorting * { cursor: grabbing !important; -webkit-user-select:
   .menu { left: 50%; right: auto; bottom: auto; top: 16vh; width: min(430px, 92vw); transform: translateX(-50%); border-radius: 8px; padding: 6px 0; max-height: 72vh; box-shadow: 0 18px 60px rgba(0, 0, 0, .35); animation: none; }
   .cols2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .orow .otext { font-size: 15px; }
+  /* who and when line up down the page */
+  .prow .side > .who { width: 118px; }
+  .prow .side > .when { width: 236px; }
+  .prow .side > .act { width: 96px; text-align: right; }
 }
 @media (min-width: 900px) {
-  .erow { grid-template-columns: 32px minmax(0, 1fr) minmax(200px, 300px) 150px 44px; grid-template-areas: "grip main trk meta more"; column-gap: 4px; align-items: center; padding: 10px 0; }
+  .erow { grid-template-columns: 32px 28px minmax(0, 1fr) minmax(200px, 300px) 150px 44px; grid-template-areas: "grip fold main trk meta more" ". . steps steps steps steps"; column-gap: 4px; align-items: center; padding: 10px 0; }
   .erow .emain { padding: 2px 14px 2px 0; }
   .etrk { margin-top: 0; padding-right: 8px; flex-wrap: wrap; }
   .etrk .trk { max-width: none; flex: 1 1 60%; }
@@ -505,6 +559,30 @@ html.sorting, html.sorting * { cursor: grabbing !important; -webkit-user-select:
 
 @media print {
   .top, .toast, .views, .layer { display: none !important; }
+  .track > i, .track > i > b { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Printing the board or People straight from the browser: the page as it is laid out, without the controls, in dark ink on white. */
+  html:not(.printing) { --page: #fff; --surface: #fff; --raised: #fff; --field-b: #666; --ink: #111; --ink2: #333; --ink3: #555; --line: #bbb; --line2: #888; --fill: #333; --rail: #ccc;
+    --blue: #1560C4; --link: #111; --blue-soft: #fff; --red: #B3261C; --red-soft: #fff; --amber: #744E00; --amber-mark: #B87400; --amber-soft: #fff; --green: #19733E; --green-soft: #fff; }
+  html:not(.printing) body::before { display: none; }
+  html:not(.printing) .page.home { max-width: none; padding: 0; }
+  html:not(.printing) .home::before { content: attr(data-print); display: block; font: 700 17pt/1.2 var(--fig); margin-bottom: 4pt; }
+  html:not(.printing) .home .quick, html:not(.printing) .home .tally, html:not(.printing) .home .listtools, html:not(.printing) .home .banner, html:not(.printing) .home .foot-note, html:not(.printing) .home > .btns,
+  html:not(.printing) .home .grip, html:not(.printing) .home .efold, html:not(.printing) .home .emore, html:not(.printing) .home .gmore, html:not(.printing) .home .sfoot, html:not(.printing) .home .pcopy,
+  html:not(.printing) .home .prow .act, html:not(.printing) .home .linkish, html:not(.printing) .home .person > svg, html:not(.printing) .home .gfold svg { display: none !important; }
+  html:not(.printing) .home .prow, html:not(.printing) .home .stage, html:not(.printing) .home .phead, html:not(.printing) .home .person { break-inside: avoid; }
+  html:not(.printing) .home .stage, html:not(.printing) .home .phead, html:not(.printing) .home .person, html:not(.printing) .home .ghead { break-after: avoid; }
+  html:not(.printing) .home .list { border-left: 0; border-right: 0; border-radius: 0; }
+  html:not(.printing) .home .sec > .sub, html:not(.printing) .home .sec.shut { display: none; }
+  html:not(.printing) .home .sec { margin-top: 12px; }
+  html:not(.printing) .home .erow { padding: 6px 0 7px; }
+  /* an effort may run over the foot of a sheet, but its name is not left behind on its own */
+  html:not(.printing) .home .erow:not(.open), html:not(.printing) .home .emain, html:not(.printing) .home .etrk, html:not(.printing) .home .emeta { break-inside: avoid; }
+  html:not(.printing) .home .etrk, html:not(.printing) .home .emeta, html:not(.printing) .home .esteps, html:not(.printing) .home .steps > :nth-child(-n+3) { break-before: avoid; }
+  html:not(.printing) .home .emain, html:not(.printing) .home .phead { break-after: avoid; }
+  html:not(.printing) .home .prow { min-height: 0; padding: 3px 0 3px 2px; }
+  html:not(.printing) .home .steps .stage { padding-top: 6px; padding-bottom: 1px; }
+  /* a one-to-one on paper: with a name opened out, only the names that are open print */
+  html:not(.printing) .home .plist:has(.pitem.open) .pitem:not(.open) { display: none; }
   html.printing, html.printing body { background: #fff !important; overflow: visible !important; height: auto !important; }
   html.printing body::before { display: none; }
   html.printing body > *:not(#printbox) { display: none !important; }
@@ -534,7 +612,7 @@ html.sorting, html.sorting * { cursor: grabbing !important; -webkit-user-select:
 'use strict';
 
 const NM = {};
-NM.VERSION = '1.0';
+NM.VERSION = '1.1';
 NM.APP = 'next-move';
 NM.ME = '*';                                       // stored in a "who" field to mean the person using the app
 
@@ -1131,6 +1209,16 @@ NM.people = function (list) {
   });
   return out.sort(function (a, b) { return (a.name ? 1 : 0) - (b.name ? 1 : 0) || b.now.length - a.now.length || b.later.length - a.later.length || a.name.localeCompare(b.name); });
 };
+/* What one person has, effort by effort, for a one-to-one. list: [{ E, st }] in the order to show them. name: '' for the person using the app.
+   Returns [{ E, st, drives, steps }] for each effort where they have an open step or which they drive; steps are in the order of the plan. */
+NM.byEffort = function (list, name) {
+  const k = String(name || '').toLowerCase(), out = [];
+  list.forEach(function (x) {
+    const steps = x.st.open.filter(function (r) { return r.who.toLowerCase() === k; }), drives = x.st.owner.toLowerCase() === k;
+    if (steps.length || drives) out.push({ E: x.E, st: x.st, drives: drives, steps: steps });
+  });
+  return out;
+};
 /* Names used anywhere in an effort, as typed. */
 NM.names = function (E, into) {
   const seen = into || {};
@@ -1654,6 +1742,7 @@ const ICONS = {
   print: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/>',
   grip: '<circle cx="9" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.5" fill="currentColor" stroke="none"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
+  up: '<path d="M6 15l6-6 6 6"/>',
   board: '<path d="M4 6h16M4 12h16M4 18h16"/><path d="M4 6h7" stroke-width="4"/><path d="M4 12h11" stroke-width="4"/><path d="M4 18h4" stroke-width="4"/>',
   next: '<path d="M6 4.5l12 7.5-12 7.5z"/>',
   people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14c2.4.2 4 1.6 4.5 4"/>',
@@ -1684,6 +1773,7 @@ const MARKS = {
   hold: '<path d="M4.5 2.5v9M9.5 2.5v9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   note: '<path d="M2 3.5h10M2 7h10M2 10.5h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
   date: '<rect x="1.8" y="2.8" width="10.4" height="9.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6h10.4" stroke="currentColor" stroke-width="1.6"/>',
+  later: '<circle cx="7" cy="7" r="2.7" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   dot: '<circle cx="7" cy="7" r="2.6" fill="currentColor"/>'
 };
 function mk(kind, label) {
@@ -1716,7 +1806,7 @@ const store = {
 UI.store = store;
 
 const PANES = ['plan', 'tree', 'log', 'details'];
-const S = UI.S = { all: [], prefs: null, cur: null, route: { name: 'home', tab: 'efforts' }, dirty: {}, prefsDirty: false, focus: null, after: null, filter: '', adder: null, adderText: '', afters: [], stale: false, pane: {}, st: {}, zoom: {} };
+const S = UI.S = { all: [], prefs: null, cur: null, route: { name: 'home', tab: 'efforts' }, dirty: {}, prefsDirty: false, focus: null, after: null, filter: '', adder: null, adderText: '', afters: [], stale: false, pane: {}, st: {}, zoom: {}, keep: { board: null, people: null } };
 let fakeToday = null;
 function today() { return fakeToday || NM.ymd(new Date()); }
 UI.setToday = function (d) { fakeToday = d; S.st = {}; render(); };
@@ -1726,12 +1816,15 @@ function cleanPrefs(raw) {
   const P = { me: tidy(raw.me).slice(0, 40), email: tidy(raw.email).slice(0, 120), quiet: [7, 14, 21, 30].indexOf(Number(raw.quiet)) >= 0 ? Number(raw.quiet) : 14,
     topic: raw.topic == null ? 'Work' : tidy(raw.topic).slice(0, 28), people: [], templates: [], lastReview: NM.isYmd(raw.lastReview) ? raw.lastReview : '',
     backupAt: typeof raw.backupAt === 'string' && !isNaN(Date.parse(raw.backupAt)) ? raw.backupAt : '', sort: NM.SORTS.some(function (x) { return x[0] === raw.sort; }) ? raw.sort : 'attention',
-    order: [], groups: [], shut: [], closedOpen: raw.closedOpen === true };
+    order: [], groups: [], shut: [], closedOpen: raw.closedOpen === true, open: [], openWho: [] };
   (Array.isArray(raw.people) ? raw.people : []).forEach(function (n) { n = tidy(n).slice(0, 40); if (n && n !== NM.ME && P.people.length < NM.MAX.people && !P.people.some(function (x) { return x.toLowerCase() === n.toLowerCase(); })) P.people.push(n); });
   (Array.isArray(raw.templates) ? raw.templates : []).forEach(function (t) { t = NM.cleanTemplate(t); if (t && P.templates.length < NM.MAX.templates && !P.templates.some(function (x) { return x.id === t.id; })) P.templates.push(t); });
   (Array.isArray(raw.order) ? raw.order : []).forEach(function (id) { if (NM.okId(id) && P.order.indexOf(id) < 0 && P.order.length < 2000) P.order.push(id); });
   (Array.isArray(raw.groups) ? raw.groups : []).forEach(function (g) { g = groupName(g); if (g && P.groups.indexOf(g) < 0 && P.groups.length < 100) P.groups.push(g); });
   (Array.isArray(raw.shut) ? raw.shut : []).forEach(function (g) { g = groupName(g); if (g && P.shut.indexOf(g) < 0) P.shut.push(g); });
+  // what is opened out to show its steps: efforts on the board, and names under People (the person using the app is NM.ME)
+  (Array.isArray(raw.open) ? raw.open : []).forEach(function (id) { if (NM.okId(id) && P.open.indexOf(id) < 0 && P.open.length < 2000) P.open.push(id); });
+  (Array.isArray(raw.openWho) ? raw.openWho : []).forEach(function (n) { n = typeof n === 'string' ? tidy(n).slice(0, 40).toLowerCase() : ''; if (n && P.openWho.indexOf(n) < 0 && P.openWho.length < 500) P.openWho.push(n); });
   return P;
 }
 function groupName(v) { return typeof v === 'string' ? tidy(v).slice(0, NM.MAX.group) : ''; }
@@ -1748,6 +1841,8 @@ function loadAll() {
   } else Object.keys(mem).forEach(function (k) { if (k.indexOf('e.') === 0) take(k); });
   // a group that an effort names but the list does not know (a restored backup) goes on the end
   S.all.forEach(function (E) { if (E.group && S.prefs.groups.indexOf(E.group) < 0 && S.prefs.groups.length < 100) S.prefs.groups.push(E.group); });
+  // an effort that is gone has nothing left to show opened out
+  S.prefs.open = S.prefs.open.filter(function (id) { return seen[id]; });
   S.st = {};
 }
 function byId(id) { for (let i = 0; i < S.all.length; i++) if (S.all[i].id === id) return S.all[i]; return null; }
@@ -1796,7 +1891,7 @@ function change(E, fn, o) {
 /* Puts an effort in the list, in place of the one with the same id when there is one. */
 function putEffort(E) {
   const at = S.all.findIndex(function (x) { return x.id === E.id; });
-  if (at >= 0) S.all[at] = E; else S.all.push(E);
+  if (at >= 0) S.all[at] = E; else { S.all.push(E); S.keep.board = null; }      // a new effort takes its proper place in the order
   if (S.cur && S.cur.id === E.id) S.cur = E;
   delete S.st[E.id];
   S.dirty[E.id] = true;
@@ -1866,6 +1961,8 @@ function route() {
     if (r.pane === 'plan' && !E.steps.length && !S.focus && (S.route.name !== 'e' || S.route.id !== E.id)) S.focus = { q: '.orow.adder .otext' };
   } else { S.cur = null; S.adder = null; S.adderText = ''; }
   const moved = JSON.stringify(r) !== JSON.stringify(S.route);
+  // arriving at a screen, its lists are put in order afresh; while it stays open they hold that order (see heldCmp)
+  if (moved) S.keep = { board: null, people: null };
   S.route = r;
   render({ top: moved });
 }
@@ -1881,6 +1978,8 @@ function focusKey(el, within) {
   for (let i = 0; i < attrs.length; i++) if (el.hasAttribute(attrs[i])) return tagName + cls + '[' + attrs[i] + '="' + String(el.getAttribute(attrs[i])).replace(/["\\]/g, '') + '"]';
   const host = el.closest('[data-id], [data-sid], [data-log]');
   if (!host || host === el) return null;
+  // steps are numbered within their own effort, so a step on a page of many efforts is found by both
+  if (host.hasAttribute('data-sid') && host.hasAttribute('data-eid')) return '[data-eid="' + host.getAttribute('data-eid') + '"][data-sid="' + host.getAttribute('data-sid') + '"] ' + tagName + cls;
   const a = host.hasAttribute('data-id') ? 'data-id' : host.hasAttribute('data-sid') ? 'data-sid' : 'data-log';
   return '[' + a + '="' + host.getAttribute(a) + '"] ' + tagName + cls;
 }
@@ -2364,6 +2463,90 @@ function stepRow(E, ref, o) {
     side.childNodes.length ? side : null);
 }
 
+/* ---------- a plan laid out in full: every open step, for running a meeting from the page ---------- */
+function upFirst(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+/* After a tick the step's line goes, and the effort or the person may move in the list because it needs less than it did.
+   The page follows it, so what is being talked about stays where it was on the screen. The keyboard moves to the step after the one ticked,
+   else the one before, else the control that opened the list. */
+function keepPlace(row) {
+  const holder = row.closest('.erow, .pitem');
+  if (!holder) return;
+  const rows = Array.prototype.slice.call(holder.querySelectorAll('.steps .srow')), i = rows.indexOf(row), near = rows[i + 1] || rows[i - 1];
+  const eid = near ? near.getAttribute('data-eid') : '', sid = near ? near.getAttribute('data-sid') : '';
+  const onBoard = holder.classList.contains('erow'), hid = holder.getAttribute(onBoard ? 'data-id' : 'data-who'), top = holder.getBoundingClientRect().top;
+  S.after = function () {
+    const again = Array.prototype.slice.call(document.querySelectorAll(onBoard ? '.home .erow' : '.home .pitem')).filter(function (x) { return x.getAttribute(onBoard ? 'data-id' : 'data-who') === hid; })[0];
+    if (!again || !again.getClientRects().length) return;
+    const moved = again.getBoundingClientRect().top - top;
+    if (Math.abs(moved) > 1) window.scrollBy(0, moved);
+    const next = near ? Array.prototype.slice.call(again.querySelectorAll('.steps .srow')).filter(function (x) { return x.getAttribute('data-eid') === eid && x.getAttribute('data-sid') === sid; })[0] : null;
+    const el = next ? next.querySelector('.tick') : again.querySelector('.efold, .pfold, .etitle');
+    if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+  };
+}
+/* One open step as a line of the plan: a tick, a mark for whether it can be done now, its words, who has it and what is due.
+   Choosing the words opens the step, to change who has it or its dates. o.noWho: the list is one person's, so the name is left out. */
+function planRow(E, ref, o) {
+  o = o || {};
+  const s = ref.step, t = today(), due = NM.due(s.due, t), now = ref.can;
+  const when = h('span', { class: 'when' }), act = h('span', { class: 'act' });
+  if (due) when.appendChild(h('span', { class: due.late ? 'late' : '', text: upFirst(due.text) }));
+  if (ref.who && now) {
+    if (s.follow) when.appendChild(h('span', { class: s.follow <= t ? 'due' : '', text: s.follow <= t ? 'Follow up now' : 'Check ' + NM.wday(s.follow, t) }));
+    else if (!due) when.appendChild(h('button', { type: 'button', class: 'linkish', text: 'Set a follow-up', onclick: function () { followMenu(E, ref); } }));
+    act.appendChild(btn('Followed up', function () { nudgeMenu(E, ref); }, 'small'));
+  }
+  const row = h('div', { class: 'srow prow' + (now ? '' : ' later') + (o.next ? ' nextup' : ''), 'data-sid': s.id, 'data-eid': E.id });
+  add(row, [
+    tick(false, 'Mark done: ' + s.text, function () { keepPlace(row); tickStep(E, s.id, true); }),
+    !now ? mk('later', 'Waits on the steps before it') : ref.who ? mk(ref.nudge ? 'nudge' : 'wait', 'With ' + ref.who + ', can be done now') : mk('mine', 'Yours to do now'),
+    o.next ? h('span', { class: 'lead', text: 'Next' }) : null,
+    h('span', { class: 'main' },
+      h('button', { type: 'button', class: 't', text: s.text, title: 'Who has it, dates and notes', onclick: function () { openStep(E.id, s.id); } }),
+      s.obstacle ? h('span', { class: 'm', text: 'In the way: ' + s.obstacle }) : null),
+    h('span', { class: 'side' }, o.noWho ? null : h('span', { class: 'who', text: ref.who || meName() }), when, act)
+  ]);
+  return row;
+}
+/* Every open step of an effort in the order of its plan, each stage under its name. The step the board would name as next says so.
+   o.who: only the steps that person has ('' for the person using the app). */
+function stepsBox(E, o) {
+  o = o || {};
+  const st = stOf(E), box = h('div', { class: 'steps' }), only = o.who != null ? o.who.toLowerCase() : null;
+  let last = '', n = 0;
+  st.open.forEach(function (ref) {
+    if (only != null && ref.who.toLowerCase() !== only) return;
+    const path = ref.path.join(' / '), row = planRow(E, ref, { noWho: only != null, next: only == null && E.state === 'active' && st.next === ref });
+    if (path !== last) { if (path) box.appendChild(h('div', { class: 'stage', text: path })); else row.classList.add('gap'); }
+    last = path;
+    box.appendChild(row);
+    n++;
+  });
+  return n ? box : null;
+}
+/* The order of the efforts is worked out when a screen is opened and then held for as long as it stays open.
+   Ticking a step in the middle of a meeting changes what an effort needs, and so where "What needs me" would put it;
+   if it moved there and then, it would be gone over twice or missed. It takes its new place the next time the screen is opened,
+   or when the day turns over. Changing the sort, moving an effort by hand, or adding one puts the list in order again at once. */
+function heldCmp() {
+  const P = S.prefs, fresh = NM.sorter(P.sort, stOf, P.order), at = {};
+  if (!S.keep.board) S.keep.board = S.all.filter(function (E) { return E.state !== 'done'; }).sort(fresh).map(function (E) { return E.id; });
+  S.keep.board.forEach(function (id, i) { at[id] = i; });
+  return function (a, b) {
+    const x = own(at, a.id) ? at[a.id] : -1, y = own(at, b.id) ? at[b.id] : -1;
+    if (x >= 0 && y >= 0) return x - y;
+    if (x >= 0 || y >= 0) return x >= 0 ? -1 : 1;            // one that has come back since (reopened, or from another tab) follows those already placed
+    return fresh(a, b);
+  };
+}
+/* The efforts in the order the board shows them: group by group, then the ones in no group. */
+function boardOrder(pool) {
+  const P = S.prefs, cmp = heldCmp(), out = [];
+  P.groups.forEach(function (g) { pool.filter(function (E) { return E.group === g; }).sort(cmp).forEach(function (E) { out.push(E); }); });
+  pool.filter(function (E) { return !E.group || P.groups.indexOf(E.group) < 0; }).sort(cmp).forEach(function (E) { out.push(E); });
+  return out;
+}
+
 /* ---------- the frame ---------- */
 function renderHome(app) {
   const tab = S.route.tab || 'efforts', mv = allMoves(), due = mv.waiting.filter(function (x) { return x.ref.nudge; }).length;
@@ -2377,7 +2560,7 @@ function renderHome(app) {
     h('span', { class: 'grow' }),
     S.all.length ? h('button', { type: 'button', class: 'tbtn word', onclick: openReview }, icon('review'), h('span', { text: 'Review' })) : null,
     h('button', { type: 'button', class: 'tbtn', 'aria-label': 'Settings and backup', onclick: openSettings }, icon('set')))));
-  const page = h('main', { class: 'page home' });
+  const page = h('main', { class: 'page home', 'data-print': 'Next Move, ' + NM.date(today(), '') });
   if (!canSave) page.appendChild(h('p', { class: 'banner', text: 'This view cannot keep anything once it is closed. Open the app from its own web address to save your work.' }));
   if (tab === 'next') nextView(page, mv);
   else if (tab === 'people') peopleView(page);
@@ -2397,7 +2580,7 @@ function inFilter(E, f) {
 }
 /* The efforts as they are shown: one part for each group, in the groups' order, then the ones in no group. */
 function homeParts() {
-  const P = S.prefs, cmp = NM.sorter(P.sort, stOf, P.order), pool = openOnes().filter(function (E) { return inFilter(E, S.filter); });
+  const P = S.prefs, cmp = heldCmp(), pool = openOnes().filter(function (E) { return inFilter(E, S.filter); });
   const parts = P.groups.map(function (g) { return { group: g, items: pool.filter(function (E) { return E.group === g; }).sort(cmp) }; });
   parts.push({ group: '', items: pool.filter(function (E) { return !E.group || P.groups.indexOf(E.group) < 0; }).sort(cmp) });
   return parts;
@@ -2428,24 +2611,46 @@ function nextLine(E, st) {
   }
   return row;
 }
+/* Open or shut the list of steps under an effort on the board. What is open is remembered. */
+function toggleOpen(id) {
+  const P = S.prefs, i = P.open.indexOf(id);
+  if (i >= 0) P.open.splice(i, 1); else P.open.push(id);
+  savePrefs();
+  render();
+}
+function foldAll(ids, open) {
+  const P = S.prefs;
+  P.open = P.open.filter(function (id) { return byId(id) && ids.indexOf(id) < 0; });
+  if (open) P.open = P.open.concat(ids);
+  savePrefs();
+  S.focus = 'foldAll';
+  render();
+}
 function effortRow(E, canDrag) {
   const st = stOf(E), name = titleOf(E), t = today(), note = NM.lastNote(E), slip = NM.slip(E);
+  const canOpen = E.state !== 'done' && st.open.length > 0, isOpen = canOpen && S.prefs.open.indexOf(E.id) >= 0;
+  const lineKind = NM.line(E, st, t).kind, lineInList = isOpen && (lineKind === 'mine' || lineKind === 'wait');
   const grip = h('button', { type: 'button', class: 'grip', 'aria-label': 'Move ' + name + '. Drag it, or press the up and down arrow keys.' }, icon('grip'));
+  const fold = !canOpen ? null : h('button', { type: 'button', class: 'efold', 'aria-expanded': isOpen ? 'true' : 'false', title: isOpen ? 'Hide the steps' : 'Show every open step',
+    'aria-label': (isOpen ? 'Hide the steps of ' : 'Show the ' + plural(st.open.length, 'open step') + ' of ') + name, onclick: function () { toggleOpen(E.id); } }, icon('down'));
+
   const fl = flagsOf(E, st);
   if (E.state === 'hold') fl.push(tag('On hold', 'line'));
   const meta = h('div', { class: 'emeta' });
   if (st.owner) meta.appendChild(h('span', { class: 'own', text: st.owner }));
   if (E.due) meta.appendChild(h('span', { class: st.targetLate ? 'late' : '', text: 'Target ' + NM.date(E.due, t) + (slip ? ', moved ' + (slip.times === 1 ? 'once' : slip.times + ' times') : '') }));
-  const row = h('div', { class: 'erow' + (E.state === 'hold' ? ' hold' : ''), 'data-id': E.id },
-    grip,
+  const row = h('div', { class: 'erow' + (E.state === 'hold' ? ' hold' : '') + (isOpen ? ' open' : ''), 'data-id': E.id },
+    grip, fold,
     h('div', { class: 'emain' },
       h('button', { type: 'button', class: 'etitle', text: name, onclick: function () { go('/e/' + E.id); } }),
       fl.length ? h('span', { class: 'flags' }, fl) : null,
-      nextLine(E, st),
+      lineInList ? null : nextLine(E, st),
       note && E.state !== 'done' ? h('div', { class: 'enote', title: note.text, text: 'Note ' + NM.when(note.at, t) + ': ' + note.text.replace(/\s+/g, ' ') }) : null),
     h('div', { class: 'etrk' }, track(st), h('span', { class: 'pct', text: st.total ? st.pct + '%' : '' }), h('span', { class: 'where', text: whereText(E, st) })),
     meta,
-    h('button', { type: 'button', class: 'emore', 'aria-label': 'More for ' + name, onclick: function () { effortMenu(E); } }, icon('more')));
+    h('button', { type: 'button', class: 'emore', 'aria-label': 'More for ' + name, onclick: function () { effortMenu(E); } }, icon('more')),
+    isOpen ? h('div', { class: 'esteps' }, stepsBox(E),
+      h('div', { class: 'sfoot' }, h('button', { type: 'button', class: 'linkish', text: 'Add a step', onclick: function () { S.focus = { q: '.orow.adder .otext' }; go('/e/' + E.id + '/plan'); } }))) : null);
   if (canDrag) {
     grip.addEventListener('pointerdown', function (ev) { dragEffort(ev, row, E); });
     grip.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); moveBy(E.id, ev.key === 'ArrowUp' ? -1 : 1); } });
@@ -2518,7 +2723,15 @@ function boardView(page) {
   page.appendChild(tally);
 
   const parts = homeParts(), grouped = P.groups.length > 0, sortName = NM.SORTS.filter(function (x) { return x[0] === P.sort; })[0][1], canDrag = !S.filter;
+  // one press lays every effort's steps out on the page, for running a meeting from it
+  const foldable = [];
+  parts.forEach(function (p) { p.items.forEach(function (E) { if (stOf(E).open.length) foldable.push(E.id); }); });
+  const allOpen = foldable.length > 0 && foldable.every(function (id) { return P.open.indexOf(id) >= 0; });
+  const all = btn(allOpen ? 'Collapse all' : 'Expand all', function () { foldAll(foldable, !allOpen); }, 'small', allOpen ? 'up' : 'down');
+  all.id = 'foldAll';
+  all.title = allOpen ? 'Hide the steps of every effort' : 'Show the open steps of every effort on this page';
   const s = sec('Efforts', null, h('div', { class: 'btns listtools' },
+    foldable.length ? all : null,
     h('button', { type: 'button', class: 'btn small', id: 'sortBtn', 'aria-label': 'Sort the efforts. Now by ' + sortName, onclick: sortMenu }, 'Sort: ' + sortName, icon('down')),
     btn('New group', function () { newGroup(); }, 'small', 'plus'),
     btn('Status report', openReport, 'small', 'doc')));
@@ -2553,7 +2766,7 @@ function boardView(page) {
     const l = h('div', { class: 'list dl closed' });
     l.hidden = !P.closedOpen;
     closed.sort(function (a, b) { return a.doneAt < b.doneAt ? 1 : -1; }).forEach(function (E) { l.appendChild(effortRow(E, false)); });
-    page.appendChild(h('section', { class: 'sec' }, h('div', { class: 'ghead' },
+    page.appendChild(h('section', { class: 'sec' + (P.closedOpen ? '' : ' shut') }, h('div', { class: 'ghead' },
       h('button', { type: 'button', class: 'gfold', id: 'closedFold', 'aria-expanded': P.closedOpen ? 'true' : 'false', onclick: function () { P.closedOpen = !P.closedOpen; savePrefs(); S.focus = 'closedFold'; render(); } },
         icon('down'), h('span', { class: 'gname', text: 'Closed' }), h('span', { class: 'count', text: String(closed.length) }))), l));
   }
@@ -2578,6 +2791,7 @@ function moveBy(id, dir) {
   P.order = [];
   parts.forEach(function (p) { p.items.forEach(function (E) { P.order.push(E.id); }); });
   P.sort = 'own';
+  S.keep.board = null;
   savePrefs();
   focusRow(id);
   render();
@@ -2588,6 +2802,7 @@ function sortMenu() {
     return { label: (x[0] === P.sort ? '\u2713 ' : '') + x[1], sub: x[2], on: function () {
       if (x[0] === 'own' && P.sort !== 'own') P.order = shownOrder();          // start from what is on the screen now
       P.sort = x[0]; savePrefs();
+      S.keep.board = null;
       S.focus = 'sortBtn';
       render();
     } };
@@ -2689,6 +2904,7 @@ function dragEffort(e, row, E) {
       const P = S.prefs, g = target.getAttribute('data-group') || '';
       P.order = Array.prototype.slice.call(document.querySelectorAll('.home .dl:not(.closed) .erow')).map(function (r) { return r.getAttribute('data-id'); }).filter(NM.okId);
       P.sort = 'own';
+      S.keep.board = null;
       savePrefs();
       if (g !== (E.group || '')) setGroup(E, g);
       focusRow(E.id);
@@ -2862,58 +3078,77 @@ function nextView(page, mv) {
 
 /* ---------- People: who has what ---------- */
 function peopleData() { return NM.people(actives().map(function (E) { return { E: E, st: stOf(E) }; })); }
+function whoKey(name) { return name ? name.toLowerCase() : NM.ME; }
+function toggleWho(key) {
+  const P = S.prefs, i = P.openWho.indexOf(key);
+  if (i >= 0) P.openWho.splice(i, 1); else P.openWho.push(key);
+  savePrefs();
+  render();
+}
 function peopleView(page) {
-  const ppl = peopleData().filter(function (p) { return p.now.length || p.later.length || p.efforts.length; });
-  if (!ppl.length) { page.appendChild(h('p', { class: 'empty', text: 'No one has anything yet. Give a step to someone by ending it with @ and their name, and they show here.' })); return; }
-  const s = sec('Who has what', 'Open steps on the active efforts. Choose a name to see them all, for a one-to-one or a follow-up.'), l = list();
-  s.style.maxWidth = '760px';
+  const P = S.prefs, found = peopleData().filter(function (p) { return p.now.length || p.later.length || p.efforts.length; });
+  if (!found.length) { page.appendChild(h('p', { class: 'empty', text: 'No one has anything yet. Give a step to someone by ending it with @ and their name, and they show here.' })); return; }
+  // the names keep the order they had when this screen was opened, so a tick during a one-to-one does not shuffle them
+  if (!S.keep.people) S.keep.people = found.map(function (p) { return whoKey(p.name); });
+  const ppl = found.map(function (p, i) { const at = S.keep.people.indexOf(whoKey(p.name)); return { p: p, at: at < 0 ? S.keep.people.length + i : at }; }).sort(function (a, b) { return a.at - b.at; }).map(function (x) { return x.p; });
+  const keys = ppl.map(function (p) { return whoKey(p.name); }), allOpen = keys.every(function (k) { return P.openWho.indexOf(k) >= 0; });
+  const all = btn(allOpen ? 'Collapse all' : 'Expand all', function () { P.openWho = allOpen ? [] : keys.slice(); savePrefs(); S.focus = 'foldAll'; render(); }, 'small', allOpen ? 'up' : 'down');
+  all.id = 'foldAll';
+  const s = sec('Who has what', 'Open steps on the active efforts. Open a name to see everything that person has, effort by effort, for a one-to-one or a follow-up.',
+    h('div', { class: 'btns listtools' }, all)), l = list('plist');
+  s.style.maxWidth = '1000px';
+  const order = boardOrder(actives()).map(function (E) { return { E: E, st: stOf(E) }; });
   ppl.forEach(function (p) {
-    const bits = [];
+    const key = whoKey(p.name), isOpen = P.openWho.indexOf(key) >= 0, bits = [];
     if (p.later.length) bits.push(p.later.length + ' later');
     if (p.efforts.length) bits.push('drives ' + plural(p.efforts.length, 'effort'));
     const rest = bits.join(', ');
-    l.appendChild(h('button', { type: 'button', class: 'person', 'data-who': p.name || 'me', onclick: function () { openPerson(p.name); } },
-      h('span', { class: 'who' }, p.name || meName() + (S.prefs.me ? ' (me)' : ''), h('small', null,
-        p.late ? h('span', { class: 'late', text: p.late + ' late. ' }) : null, p.nudges ? h('span', { style: 'color:var(--amber)', text: plural(p.nudges, 'follow-up') + ' due. ' }) : null, rest ? rest.charAt(0).toUpperCase() + rest.slice(1) + '.' : '')),
-      h('span', { class: 'num' }, String(p.now.length), h('small', { text: 'now' })),
-      h('span', { class: 'go' }, icon('go'))));
+    const item = h('div', { class: 'pitem' + (isOpen ? ' open' : ''), 'data-who': p.name || 'me' }, h('div', { class: 'phdr' },
+      h('button', { type: 'button', class: 'person pfold', 'data-who': p.name || 'me', 'aria-expanded': isOpen ? 'true' : 'false', onclick: function () { toggleWho(key); } },
+        icon('down'),
+        h('span', { class: 'who' }, p.name || meName() + (P.me ? ' (me)' : ''), h('small', null,
+          p.late ? h('span', { class: 'late', text: p.late + ' late. ' }) : null, p.nudges ? h('span', { style: 'color:var(--amber)', text: plural(p.nudges, 'follow-up') + ' due. ' }) : null, rest ? upFirst(rest) + '.' : '')),
+        h('span', { class: 'num' }, String(p.now.length), h('small', { text: 'now' }))),
+      // their list as plain text, to send to them or paste into notes
+      isOpen ? h('button', { type: 'button', class: 'btn small pcopy', 'aria-label': 'Copy as text', title: 'Copy this list as text', onclick: function () { copyText(personText(p.name), 'Copied.', 'What ' + (p.name || 'you') + ' ' + (p.name ? 'has' : 'have')); } },
+        icon('copy'), h('span', { text: 'Copy as text' })) : null));
+    if (isOpen) item.appendChild(personBody(p.name, order));
+    l.appendChild(item);
   });
   s.appendChild(l);
   page.appendChild(s);
 }
-function personText(p) {
-  const t = today(), out = [(p.name || meName()).toUpperCase() + ', as of ' + NM.date(t, '')];
-  const line = function (x) { return '[ ] ' + x.ref.step.text + ' (' + titleOf(x.E) + (x.ref.step.due ? ', ' + NM.due(x.ref.step.due, t).text : '') + ')'; };
-  if (p.now.length) { out.push('', 'NOW'); p.now.forEach(function (x) { out.push(line(x)); }); }
-  if (p.later.length) { out.push('', 'LATER'); p.later.forEach(function (x) { out.push(line(x)); }); }
-  if (p.efforts.length) { out.push('', 'DRIVES'); p.efforts.forEach(function (E) { const st = stOf(E); out.push(titleOf(E) + (st.total ? ': ' + st.pct + '%' : '')); }); }
-  return out.join('\n') + '\n';
+/* What one person has, effort by effort, in the order of the board. */
+function personBody(name, order) {
+  const t = today(), body = h('div', { class: 'pbody' });
+  NM.byEffort(order, name).forEach(function (x) {
+    const E = x.E, st = x.st;
+    body.appendChild(h('div', { class: 'peff' },
+      h('div', { class: 'phead' },
+        h('button', { type: 'button', class: 'etitle', text: titleOf(E), onclick: function () { go('/e/' + E.id); } }),
+        x.drives ? tag('Drives it', 'line') : null,
+        h('span', { class: 'pmeta' }, st.total ? st.pct + '%' : 'No plan yet', E.due ? h('span', { class: st.targetLate ? 'late' : '', text: 'Target ' + NM.date(E.due, t) }) : null)),
+      stepsBox(E, { who: name }) || h('p', { class: 'empty', text: 'Nothing of ' + (name ? 'theirs' : 'yours') + ' is open on this one.' })));
+  });
+  return body;
 }
-function openPerson(name) {
-  openSheet({ title: name || meName(), save: null, wide: true, build: function (body) {
-    const p = peopleData().filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0];
-    if (!p || !(p.now.length || p.later.length || p.efforts.length)) { body.appendChild(h('p', { class: 'empty', text: 'Nothing open here any more.' })); return; }
-    body.appendChild(h('div', { class: 'btns' }, btn('Copy as text', function () { copyText(personText(p), 'Copied.', 'What ' + (name || 'you') + ' has') ; }, 'small', 'copy')));
-    const a = sec(name ? 'Can do now' : 'Yours to do now'), la = list();
-    a.querySelector('h3').appendChild(h('span', { class: 'count', text: String(p.now.length) }));
-    sortRefs(p.now, name ? 'wait' : 'mine').forEach(function (x) { la.appendChild(stepRow(x.E, x.ref, { where: true, act: true, noWho: true })); });
-    if (!p.now.length) la.appendChild(h('p', { class: 'empty', text: 'Nothing right now.' }));
-    a.appendChild(la); body.appendChild(a);
-    if (p.later.length) {
-      const b = sec('Later', 'Waiting on steps before them.'), lb = list();
-      p.later.forEach(function (x) { lb.appendChild(stepRow(x.E, x.ref, { where: true, noWho: true })); });
-      b.appendChild(lb); body.appendChild(b);
-    }
-    if (p.efforts.length) {
-      const c = sec('Drives'), lc = list();
-      p.efforts.forEach(function (E) {
-        const st = stOf(E);
-        lc.appendChild(h('button', { type: 'button', class: 'row', onclick: function () { go('/e/' + E.id); } },
-          h('span', { class: 'main' }, h('span', { class: 't', style: 'font-weight:600', text: titleOf(E) }), h('span', { class: 'm', text: st.total ? st.pct + '% complete' : 'No plan yet' })), h('span', { class: 'go' }, icon('go'))));
-      });
-      c.appendChild(lc); body.appendChild(c);
-    }
-  } });
+function personText(name) {
+  const t = today(), out = [(name || meName()).toUpperCase() + ', as of ' + NM.date(t, '')];
+  NM.byEffort(boardOrder(actives()).map(function (E) { return { E: E, st: stOf(E) }; }), name).forEach(function (x) {
+    const bits = [];
+    if (x.st.total) bits.push(x.st.pct + '%');
+    if (x.E.due) bits.push('target ' + NM.date(x.E.due, t));
+    if (x.drives) bits.push('drives it');
+    out.push('', titleOf(x.E) + (bits.length ? ' (' + bits.join(', ') + ')' : ''));
+    x.steps.forEach(function (r) {
+      const more = [];
+      if (!r.can) more.push('later');
+      if (r.step.due) more.push(NM.due(r.step.due, t).text);
+      out.push('[ ] ' + r.step.text + (more.length ? ' (' + more.join(', ') + ')' : ''));
+    });
+    if (!x.steps.length) out.push('No open steps here.');
+  });
+  return out.join('\n') + '\n';
 }
 
 /* ---------- the weekly review: every active effort, one at a time ---------- */
@@ -3192,7 +3427,7 @@ function openSettings() {
           if (!sure) { sure = true; ctl.draw(); return; }
           S.all.forEach(function (E) { store.del('e.' + E.id); });
           store.del('prefs');
-          S.all = []; S.dirty = {}; S.st = {}; S.prefs = cleanPrefs(null); S.prefsDirty = false; S.cur = null; S.filter = '';
+          S.all = []; S.dirty = {}; S.st = {}; S.prefs = cleanPrefs(null); S.prefsDirty = false; S.cur = null; S.filter = ''; S.keep = { board: null, people: null };
           ctl.close(); go('/'); render();
           toast('Everything was erased from this browser.');
         }, 'small danger')),
@@ -3219,6 +3454,10 @@ const GUIDE = [
   ['Picking up where you left off', [
     'Tick a step when it is done, on the board or in the effort. The next one takes its place.',
     'Leave a **note** when you put an effort down. It shows on the board and at the top of the effort the next time you open it. The Log keeps every note and every tick with its date.']],
+  ['In a meeting', [
+    'On the board, the arrow beside an effort opens every step still to do, in the order of the plan, with who has each one and when it is due. **Expand all** lays out every effort that way on one page. Tick steps as they are reported done, or choose a step to change who has it or its dates.',
+    'On **People**, open a name to see everything that person has, effort by effort. That is the list for a one-to-one.',
+    'While a screen stays open, the efforts and the names keep their places even as steps are ticked, so nothing is gone over twice or missed. The order is put right the next time you open the screen.']],
   ['A rhythm', [
     '**Review** walks through every active effort, the neediest first. Once a week is enough to keep the board true.',
     '**Send to Punch List** turns your next steps into tasks for your phone. **Status report** puts every open effort on a page to print or paste into an email.']],
@@ -3889,7 +4128,7 @@ window.addEventListener('resize', function () {
 });
 // The day turning over while the app sits open: what is late changes, so the page is drawn again.
 let shownDay = today();
-setInterval(function () { if (today() !== shownDay) { shownDay = today(); S.st = {}; if (!sheets.length && !typing()) render(); } }, 60000);
+setInterval(function () { if (today() !== shownDay) { shownDay = today(); S.st = {}; S.keep = { board: null, people: null }; if (!sheets.length && !typing()) render(); } }, 60000);
 loadAll();
 route();
 
